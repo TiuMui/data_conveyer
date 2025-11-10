@@ -43,6 +43,22 @@ async def aggregate_results(input_queue, items_count, counters, locks):
             counters['aggregate_data'] += 1
 
 
+def report_creator(counters):
+    """Создает отчет и выводит его на экран."""
+
+    print('\n--- ОТЧЕТ ВЫПОЛНЕНИЯ ОБРАБОТКИ ДАННЫХ ---')
+    messages = [f"\t-Сгенерировано данных: {counters.get('raw_data')}",
+                f"\t-Обработано данных: {counters.get('processed_data')}",
+                f"\t-Выведено данных: {counters.get('aggregate_data')}"]
+    for message in messages:
+        print(message)
+
+    if all(value == TOTAL_ITEMS for value in counters.values()):
+        print('--- ПРОГРАММА ОБРАБОТАЛА ВСЕ ДАННЫЕ ---')
+    else:
+        print('--- НЕ ВСЕ ДАННЫЕ БЫЛИ ОБРАБОТАНЫ ---')
+
+
 async def main():
     """Запускает, координирует и завершает конвейер."""
 
@@ -97,17 +113,8 @@ async def main():
 
     await asn.gather(*worker_tasks, return_exceptions=True)
 
-    print('\n--- ОТЧЕТ ВЫПОЛНЕНИЯ ОБРАБОТКИ ДАННЫХ ---')
-    messages = [f"\t-Сгенерировано данных: {counters.get('raw_data')}",
-                f"\t-Обработано данных: {counters.get('processed_data')}",
-                f"\t-Выведено данных: {counters.get('aggregate_data')}"]
-    for message in messages:
-        print(message)
+    report_creator(counters)
 
-    if all(value == TOTAL_ITEMS for value in counters.values()):
-        print('--- ПРОГРАММА ОБРАБОТАЛА ВСЕ ДАННЫЕ ---')
-    else:
-        print('--- НЕ ВСЕ ДАННЫЕ БЫЛИ ОБРАБОТАНЫ ---')
 
 if __name__ == '__main__':
     asn.run(main())
